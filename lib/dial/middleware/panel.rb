@@ -5,18 +5,23 @@ require "uri"
 module Dial
   class Panel
     QUERY_CHARS_TRUNCATION_THRESHOLD = 100
+    PROFILE_HISTORY_LIMIT = 100
 
     class << self
       def html env, headers, profile_key, query_logs, ruby_vm_stat, gc_stat, gc_stat_heap, server_timing
+        controller, action = rails_route_info env
+        summary = profile_summary env, profile_key, controller, action, query_logs, gc_stat
+
         <<~HTML
           <style>#{style}</style>
 
-          <div id="dial">
+          <div id="dial" data-profile="#{Util.escape_html summary.to_json}">
             <div id="dial-preview">
               <span id="dial-preview-header">
-                #{formatted_rails_route_info env} |
+                #{formatted_rails_route_info controller, action} |
                 #{formatted_request_timing env} |
-                #{formatted_profile_output env, profile_key}
+                #{formatted_profile_output env, profile_key} |
+                #{formatted_dashboard_link}
               </span>
               <span id="dial-preview-rails-version">#{formatted_rails_version}</span>
               <span id="dial-preview-rack-version">#{formatted_rack_version}</span>
@@ -73,7 +78,7 @@ module Dial
 
           <div id="dial-hidden-indicator">Dial</div>
 
-          <script nonce="#{configured_nonce env, headers}">
+          <script nonce="#{Util.configured_nonce env, headers}">
             #{script}
           </script>
         HTML
@@ -179,6 +184,21 @@ module Dial
           var dialDetails = document.getElementById("dial-details");
           var dialHiddenIndicator = document.getElementById("dial-hidden-indicator");
 
+          function saveDialProfile() {
+            var key = "dial_profiles:" + document.getElementById("dial-dashboard").pathname;
+            var profile = JSON.parse(dialPanel.dataset.profile);
+
+            try {
+              var profiles = JSON.parse(localStorage.getItem(key) || "[]");
+              profiles = profiles.filter(item => item.expiresAt > Date.now() && item.key !== profile.key);
+              profiles.push(profile);
+              profiles.sort((a, b) => b.time - a.time);
+              localStorage.setItem(key, JSON.stringify(profiles.slice(0, #{PROFILE_HISTORY_LIMIT})));
+            } catch (e) {
+              // Storage may be disabled or full.
+            }
+          }
+
           function getDialHiddenState() {
             var stored = localStorage.getItem("dial_panel_hidden");
             if (!stored) return false;
@@ -212,6 +232,8 @@ module Dial
             dialHiddenIndicator.style.display = isHidden ? "none" : "block";
             setDialHiddenState(!isHidden);
           }
+
+          saveDialProfile();
 
           if (getDialHiddenState()) {
             dialPanel.style.display = "none";
@@ -258,14 +280,30 @@ module Dial
         JS
       end
 
-      def formatted_rails_route_info env
-        begin
-          ::Rails.application.routes.recognize_path env[::Rack::PATH_INFO], method: env[::Rack::REQUEST_METHOD]
-        rescue ::ActionController::RoutingError
-          {}
-        end.then do |info|
-          "<b>Controller:</b> #{info[:controller] || "N/A"} | <b>Action:</b> #{info[:action] || "N/A"}"
-        end
+      def rails_route_info env
+        info = ::Rails.application.routes.recognize_path env[::Rack::PATH_INFO], method: env[::Rack::REQUEST_METHOD]
+        [info[:controller] || "N/A", info[:action] || "N/A"]
+      rescue ::ActionController::RoutingError
+        ["N/A", "N/A"]
+      end
+
+      def profile_summary env, profile_key, controller, action, query_logs, gc_stat
+        time = Util.uuid_timestamp profile_key
+        ttl = Dial._configuration.storage_options[:ttl] || STORAGE_TTL
+
+        {
+          key: profile_key,
+          time: (time.to_f * 1_000).round,
+          expiresAt: ((time + ttl).to_f * 1_000).round,
+          route: "#{controller}##{action}",
+          timing: env[REQUEST_TIMING],
+          allocations: gc_stat[:total_allocated_objects],
+          nPlusOnes: query_logs.size,
+        }
+      end
+
+      def formatted_rails_route_info controller, action
+        "<b>Controller:</b> #{Util.escape_html controller} | <b>Action:</b> #{Util.escape_html action}"
       end
 
       def formatted_request_timing env
@@ -278,6 +316,10 @@ module Dial
         profile_out_url = URI.encode_www_form_component url_base + "#{prefix}profile?key=#{profile_key}"
 
         "<a href='#{VERNIER_VIEWER_URL}/from-url/#{profile_out_url}' target='_blank'>View profile</a>"
+      end
+
+      def formatted_dashboard_link
+        "<a id='dial-dashboard' href='#{Util.dashboard_path}' target='_blank'>Dashboard</a>"
       end
 
       def formatted_rails_version
@@ -345,15 +387,6 @@ module Dial
             </div>
           HTML
         end.join
-      end
-
-      def configured_nonce env, headers
-        config_nonce = Dial._configuration.content_security_policy_nonce
-        if config_nonce.instance_of? Proc
-          config_nonce.call env, headers
-        else
-          config_nonce
-        end
       end
     end
   end

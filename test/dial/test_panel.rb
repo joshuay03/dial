@@ -73,6 +73,32 @@ module Dial
       end
     end
 
+    def test_dashboard_link
+      assert_select "#dial-preview-header" do
+        assert_select "a[href='/dashboard'][target=_blank]", text: "Dashboard"
+      end
+    end
+
+    def test_profile_summary
+      assert_select "#dial" do |panel|
+        profile = JSON.parse panel.first["data-profile"]
+
+        assert_equal "dials#dial", profile["route"]
+        assert_select "#dial-preview-header", text: /Request timing: #{profile["timing"]}ms/
+        assert_select "a[href$='#{profile["key"]}']", text: "View profile"
+        assert_select "#dial-details-n-plus-ones details", count: profile["nPlusOnes"]
+        assert_select "#dial-details-gc-stat span", text: "total_allocated_objects: #{profile["allocations"]}"
+      end
+    end
+
+    def test_panel_is_not_injected_into_dashboard
+      get "/dashboard", nil, { "HTTP_ACCEPT" => "text/html" }
+
+      assert last_response.ok?
+      assert_select "h1", text: "Dial | Profile dashboard"
+      assert_select "#dial", false
+    end
+
     def test_n_plus_ones
       assert_select "#dial-details-n-plus-ones" do
         assert_select "summary", text: "N+1s"

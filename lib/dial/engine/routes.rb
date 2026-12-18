@@ -2,6 +2,8 @@
 
 require "uri"
 
+require_relative "dashboard"
+
 Dial::Engine.routes.draw do
   get "/profile", to: lambda { |env|
     query_params = URI.decode_www_form(env[::Rack::QUERY_STRING]).to_h
@@ -38,4 +40,14 @@ Dial::Engine.routes.draw do
       ]
     end
   }
+
+  get "/dashboard", to: lambda { |env|
+    headers = { "Content-Type" => "text/html; charset=utf-8" }
+    content = Dial::Dashboard.html env, headers
+    [
+      200,
+      headers,
+      [content]
+    ]
+  }, format: false
 end

@@ -27,6 +27,11 @@ module Dial
         return @app.call env
       end
 
+      path = request.path.delete_suffix "/"
+      if path == Util.dashboard_path
+        return @app.call env
+      end
+
       start_time = Process.clock_gettime Process::CLOCK_MONOTONIC
 
       status, headers, rack_body, ruby_vm_stat, gc_stat, gc_stat_heap, vernier_result = nil

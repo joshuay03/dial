@@ -10,6 +10,20 @@ module Dial
         ::Rack::Utils.escape_html text
       end
 
+      def configured_nonce env, headers
+        config_nonce = Dial._configuration.content_security_policy_nonce
+        if config_nonce.instance_of? Proc
+          config_nonce.call env, headers
+        else
+          config_nonce
+        end
+      end
+
+      def dashboard_path
+        path = ::Rails.application.routes.url_helpers.dial_path.delete_suffix "/"
+        "#{path}/dashboard"
+      end
+
       def uuid
         SecureRandom.uuid_v7
       end
