@@ -10,7 +10,7 @@ module Dial
     class << self
       def html env, headers, profile_key, query_logs, ruby_vm_stat, gc_stat, gc_stat_heap, server_timing
         controller, action = rails_route_info env
-        summary = profile_summary env, profile_key, controller, action, query_logs, gc_stat
+        summary = profile_summary env, profile_key, controller, action, query_logs, gc_stat, server_timing
 
         <<~HTML
           <style>#{style}</style>
@@ -287,18 +287,21 @@ module Dial
         ["N/A", "N/A"]
       end
 
-      def profile_summary env, profile_key, controller, action, query_logs, gc_stat
+      def profile_summary env, profile_key, controller, action, query_logs, gc_stat, server_timing
         time = Util.uuid_timestamp profile_key
         ttl = Dial._configuration.storage_options[:ttl] || STORAGE_TTL
 
         {
           key: profile_key,
+          thread: env[PROFILE_THREAD],
           time: (time.to_f * 1_000).round,
           expiresAt: ((time + ttl).to_f * 1_000).round,
           route: "#{controller}##{action}",
           timing: env[REQUEST_TIMING],
           allocations: gc_stat[:total_allocated_objects],
           nPlusOnes: query_logs.size,
+          collections: gc_stat[:count],
+          serverTiming: server_timing,
         }
       end
 

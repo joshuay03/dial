@@ -1,5 +1,6 @@
 ## [Unreleased]
 
+- Add profile comparisons to dashboard
 - Add profile dashboard
 - Use Firefox Profiler to view profiles
 

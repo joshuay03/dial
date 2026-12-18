@@ -15,6 +15,7 @@ module Dial
   CONTENT_LENGTH = ::Rack::CONTENT_LENGTH
   NONCE = ::ActionDispatch::ContentSecurityPolicy::Request::NONCE
   REQUEST_TIMING = "dial_request_timing"
+  PROFILE_THREAD = "dial_profile_thread"
 
   FORCE_PARAM = "dial_force"
   SAMPLING_PERCENTAGE_DEV = 100

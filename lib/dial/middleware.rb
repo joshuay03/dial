@@ -51,6 +51,7 @@ module Dial
 
       finish_time = Process.clock_gettime Process::CLOCK_MONOTONIC
       env[REQUEST_TIMING] = ((finish_time - start_time) * 1_000).round 2
+      env[PROFILE_THREAD] = vernier_result.threads.values.find_index { |thread| thread[:is_start] }
 
       profile_key = Storage.generate_profile_key
       store_profile_data! vernier_result, (Storage.profile_storage_key profile_key)

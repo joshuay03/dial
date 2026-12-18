@@ -82,12 +82,28 @@ module Dial
     def test_profile_summary
       assert_select "#dial" do |panel|
         profile = JSON.parse panel.first["data-profile"]
+        timing = profile["serverTiming"]["process_action.action_controller"]
 
         assert_equal "dials#dial", profile["route"]
         assert_select "#dial-preview-header", text: /Request timing: #{profile["timing"]}ms/
         assert_select "a[href$='#{profile["key"]}']", text: "View profile"
         assert_select "#dial-details-n-plus-ones details", count: profile["nPlusOnes"]
+        assert_select "#dial-details-server-timing span", text: "process_action.action_controller: #{timing}"
+        assert_select "#dial-details-gc-stat span", text: "count: #{profile["collections"]}"
         assert_select "#dial-details-gc-stat span", text: "total_allocated_objects: #{profile["allocations"]}"
+      end
+    end
+
+    def test_profile_thread
+      assert_select "#dial" do |panel|
+        profile = JSON.parse panel.first["data-profile"]
+        (Thread.list - @existing_threads).each(&:join)
+
+        get "/profile", key: profile["key"]
+
+        assert last_response.ok?
+        data = JSON.parse last_response.body
+        assert_equal [profile["thread"]], data["meta"]["initialSelectedThreads"]
       end
     end
 
