@@ -68,7 +68,7 @@ module Dial
     def test_view_profile
       assert_select "#dial-preview-header" do
         assert_select "a[target=_blank]", text: "View profile" do |link|
-          assert_match (/^https:\/\/vernier\.prof\/from-url\/.*_vernier$/), link.first["href"]
+          assert_match (/^https:\/\/profiler\.firefox\.com\/from-url\/.*_vernier$/), link.first["href"]
         end
       end
     end

@@ -277,7 +277,7 @@ module Dial
         prefix = "/" unless url_base.end_with? "/"
         profile_out_url = URI.encode_www_form_component url_base + "#{prefix}profile?key=#{profile_key}"
 
-        "<a href='https://vernier.prof/from-url/#{profile_out_url}' target='_blank'>View profile</a>"
+        "<a href='#{VERNIER_VIEWER_URL}/from-url/#{profile_out_url}' target='_blank'>View profile</a>"
       end
 
       def formatted_rails_version

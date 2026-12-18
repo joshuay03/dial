@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+- Use Firefox Profiler to view profiles
+
 ## [0.6.1] - 2026-11-12
 
 - Fix prosopite notification parsing and grouping
