@@ -15,6 +15,7 @@ class DialApp < Rails::Application
   config.server_timing = true
 
   config.active_support.deprecation = :silence
+
   def initialize!
     verbose = $VERBOSE
     $VERBOSE = nil
@@ -44,16 +45,7 @@ class DialsController < ActionController::Base
       gauge.reload.indicator # N+1
     end
 
-    render plain: <<-HTML, content_type: "text/html"
-      <html>
-        <head>
-          <title>Dial</title>
-        </head>
-        <body>
-          <h1>Dial</h1>
-        </body>
-      </html>
-    HTML
+    render plain: "<html><body>Dial</body></html>", content_type: "text/html"
   end
 end
 
