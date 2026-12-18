@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+exec docker run --rm --init \
+  -e TINI_KILL_PROCESS_GROUP=1 \
+  -p 127.0.0.1:3000:3000 \
+  -v "$REPO_ROOT:/dial:ro" \
+  -v dial-bundle:/usr/local/bundle \
+  ruby:latest bash -ec '
+    command -v rails > /dev/null || gem install railties --no-document
+    rails new demo --main --minimal --skip-git --skip-test --template /dial/dev/template.rb
+    cd demo
+    bin/rails db:prepare
+    exec bin/rails server -b 0.0.0.0
+  '

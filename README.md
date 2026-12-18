@@ -140,6 +140,8 @@ end
 After checking out the repo, run `bin/setup` to install dependencies. Then, run `bundle exec rake test` to run the
 tests. You can also run `bin/console` for an interactive prompt that will allow you to experiment.
 
+Run `bin/dev` to start a fresh Rails app with Dial at http://localhost:3000 using Docker. Press Ctrl+C to remove it.
+
 ### Testing Storage Adapters
 
 To test the Redis and Memcached storage adapters, you'll need running instances: `docker compose -f docker-compose.storage.yml up`
