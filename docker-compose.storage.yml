@@ -1,7 +1,7 @@
 x-redis-cluster: &redis-cluster-template
   image: redis:latest
   network_mode: host
-  command: redis-server --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --appendonly yes
+  entrypoint: docker-entrypoint.sh redis-server --bind 127.0.0.1 --cluster-enabled yes --cluster-bus-port-protected-mode no --cluster-config-file nodes.conf --cluster-node-timeout 5000 --appendonly yes
 
 services:
   redis:
@@ -19,37 +19,37 @@ services:
 
   redis-cluster-1:
     <<: *redis-cluster-template
-    command: redis-server --port 8000 --bind 127.0.0.1 --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --appendonly yes
+    command: --port 8000
     volumes:
       - redis_cluster_1:/data
 
   redis-cluster-2:
     <<: *redis-cluster-template
-    command: redis-server --port 8001 --bind 127.0.0.1 --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --appendonly yes
+    command: --port 8001
     volumes:
       - redis_cluster_2:/data
 
   redis-cluster-3:
     <<: *redis-cluster-template
-    command: redis-server --port 8002 --bind 127.0.0.1 --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --appendonly yes
+    command: --port 8002
     volumes:
       - redis_cluster_3:/data
 
   redis-cluster-4:
     <<: *redis-cluster-template
-    command: redis-server --port 8003 --bind 127.0.0.1 --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --appendonly yes
+    command: --port 8003
     volumes:
       - redis_cluster_4:/data
 
   redis-cluster-5:
     <<: *redis-cluster-template
-    command: redis-server --port 8004 --bind 127.0.0.1 --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --appendonly yes
+    command: --port 8004
     volumes:
       - redis_cluster_5:/data
 
   redis-cluster-6:
     <<: *redis-cluster-template
-    command: redis-server --port 8005 --bind 127.0.0.1 --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --appendonly yes
+    command: --port 8005
     volumes:
       - redis_cluster_6:/data
 
