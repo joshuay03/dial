@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-19
+
 - Add profile comparisons to dashboard
 - Add profile dashboard
 - Use Firefox Profiler to view profiles
