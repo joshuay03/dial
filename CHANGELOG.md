@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-28
+
 - Fix JSON encoding in the panel
 
 ## [0.7.0] - 2026-12-19
