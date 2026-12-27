@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+- Fix JSON encoding in the panel
+
 ## [0.7.0] - 2026-12-19
 
 - Add profile comparisons to dashboard

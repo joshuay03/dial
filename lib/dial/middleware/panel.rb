@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "json"
 require "uri"
 
 module Dial
@@ -15,7 +16,7 @@ module Dial
         <<~HTML
           <style>#{style}</style>
 
-          <div id="dial" data-profile="#{Util.escape_html summary.to_json}">
+          <div id="dial" data-profile="#{Util.escape_html JSON.generate summary}">
             <div id="dial-preview">
               <span id="dial-preview-header">
                 #{formatted_rails_route_info controller, action} |
@@ -259,7 +260,7 @@ module Dial
           });
 
           document.addEventListener("keydown", (event) => {
-            var keys = #{shortcut_keys.to_json};
+            var keys = #{ERB::Util.json_escape JSON.generate shortcut_keys};
             var expectedKey = keys[keys.length - 1].toLowerCase();
             var keyPressed = event.code.toLowerCase() === "key" + expectedKey || event.key.toLowerCase() === expectedKey;
             var modifiersMatch = true;
